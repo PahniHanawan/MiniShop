@@ -2,7 +2,10 @@
 
 Aplikasi e-commerce ritel mikro *end-to-end* untuk menjelajahi katalog produk, mengelola keranjang belanja persisten (`localStorage`), menyelesaikan pesanan dengan pengurangan stok atomik (anti-*race condition*), serta panel Admin untuk CRUD produk (upload file gambar + soft delete) dan pemantauan order.
 
-Dokumen spesifikasi lengkap tersedia di [PRD.md](./PRD.md) dan [DESIGN_BRIEF.md](./DESIGN_BRIEF.md).
+- **Live Web (Vercel):** https://mini-shop-lilac-mu.vercel.app
+- **Live API (Railway):** https://minishop-production-6f02d139.up.railway.app/api/health
+- **Repository:** https://github.com/PahniHanawan/MiniShop
+- **Spesifikasi & Desain:** [PRD.md](./PRD.md) · [DESIGN_BRIEF.md](./DESIGN_BRIEF.md) · [AI_USAGE.md](./AI_USAGE.md)
 
 ---
 
@@ -30,7 +33,7 @@ Seeder juga mengisi **4 kategori** dan **8 produk dummy** beserta gambar PNG lok
 ## 3. Cara Menjalankan Project Lokal
 
 ### Prasyarat
-- PHP `>= 8.2` (ekstensi `pdo_pgsql`, `pgsql`, `gd`, `fileinfo`) & Composer
+- PHP `>= 8.4` (ekstensi `pdo_pgsql`, `pgsql`, `gd`, `fileinfo`) & Composer
 - Node.js `>= 20` & npm
 - PostgreSQL berjalan di lokal
 
@@ -97,12 +100,13 @@ Base URL lokal: `http://localhost:8000/api`
 
 1. **Backend & PostgreSQL (Railway):**
    - Deploy direktori `backend/` ke Railway dengan service PostgreSQL.
-   - Set environment variables: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `CORS_ALLOWED_ORIGINS=<URL_VERCEL>`, `DB_*` (dari Railway PostgreSQL), dan `FILESYSTEM_DISK` (`public` dengan Railway Volume di `storage/app/public`, atau `s3` untuk object storage).
+   - Set environment variables: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS=<URL_VERCEL>`, `DB_CONNECTION=pgsql`, `DB_URL=${{Postgres.DATABASE_URL}}`, `SESSION_SECURE_COOKIE=true`, dan `FILESYSTEM_DISK=public` dengan Railway Volume terpasang di `/app/storage/app/public` (atau `s3` untuk object storage).
    - `backend/Procfile` otomatis menjalankan `storage:link`, `migrate --force`, dan `php artisan serve`.
+   - Untuk seeding awal di production (sekali saja), set sementara `ALLOW_PRODUCTION_SEED=true`, `SEED_ADMIN_PASSWORD`, dan `SEED_CUSTOMER_PASSWORD`, jalankan `php artisan db:seed --force`, lalu hapus variabel password dan matikan `ALLOW_PRODUCTION_SEED`.
 2. **Frontend (Vercel):**
    - Deploy direktori `frontend/` ke Vercel dengan root `frontend` dan output `dist` (`npm run build`).
    - Set `VITE_API_URL=https://<domain-railway>/api`.
-   - `frontend/vercel.json` sudah menangani SPA fallback routing.
+   - `frontend/vercel.json` sudah menangani SPA fallback routing dan security headers.
 
 ---
 
