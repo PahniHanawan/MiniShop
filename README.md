@@ -1,32 +1,44 @@
 # MiniShop — Product Catalog & Cart
 
-Aplikasi e-commerce ritel mikro *end-to-end* untuk menjelajahi katalog produk, mengelola keranjang belanja persisten (`localStorage`), menyelesaikan pesanan dengan pengurangan stok atomik (anti-*race condition*), serta panel Admin untuk CRUD produk (upload file gambar + soft delete) dan pemantauan order.
-
 - **Live Web (Vercel):** https://mini-shop-lilac-mu.vercel.app
 - **Live API (Railway):** https://minishop-production-6f02d139.up.railway.app/api/health
 - **Repository:** https://github.com/PahniHanawan/MiniShop
-- **Spesifikasi & Desain:** [PRD.md](./PRD.md) · [DESIGN_BRIEF.md](./DESIGN_BRIEF.md) · [AI_USAGE.md](./AI_USAGE.md)
+- **Dokumentasi Terkait:** [AI_USAGE.md](./AI_USAGE.md) · [PRD.md](./PRD.md) · [DESIGN_BRIEF.md](./DESIGN_BRIEF.md)
 
 ---
 
-## 1. Tech Stack & Alasan Pemilihan
+## 1. Overview Singkat Aplikasi
+
+**MiniShop** adalah aplikasi e-commerce ritel mikro *end-to-end* yang mencakup:
+- **Product Catalog:** Daftar produk responsif, pencarian berdasarkan nama, filter kategori, dan halaman detail produk.
+- **Cart & Checkout:** Keranjang belanja persisten di `localStorage`, kalkulasi total otomatis dalam IDR, validasi quantity terhadap stok, serta checkout atomik dengan pengurangan stok anti-*race condition* dan halaman konfirmasi **"Order Berhasil"**.
+- **Autentikasi & Admin Panel:** Login/Register berbasis token (Laravel Sanctum) dengan proteksi role untuk CRUD produk (termasuk upload file gambar & *soft delete*) serta daftar dan detail order.
+
+### Akun Demo Pengujian
+
+**A. Live Server (`https://mini-shop-lilac-mu.vercel.app`):**
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@minishop.test` | `Password123` |
+| **Pembeli (Customer)** | `rina@minishop.test` | `Password123` |
+
+**B. Menjalankan Lokal (`php artisan migrate:fresh --seed`):**
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@minishop.test` | `password` |
+| **Pembeli (Customer)** | `rina@minishop.test` | `password` |
+
+*(Seeder juga mengisi **4 kategori** dan **8 produk dummy** beserta gambar PNG lokal di `storage/app/public/products/`.)*
+
+---
+
+## 2. Tech Stack & Alasan Pemilihan
 
 | Layer | Teknologi | Alasan Singkat |
 | :--- | :--- | :--- |
 | **Frontend** | **React 19 + TypeScript + Vite** | Cepat dikonfigurasi untuk SPA responsif, kuat dalam manajemen state cart (`Context + localStorage`), dan siap deploy ke Vercel (`vercel.json`). |
-| **Backend** | **Laravel 13 (PHP 8.5) + Sanctum** | Menyediakan validasi input, abstraksi `Storage`, autentikasi token API yang bersih, serta `DB::transaction()` + `lockForUpdate()` bawaan untuk integritas stok. |
+| **Backend** | **Laravel 13 (PHP 8.4/8.5) + Sanctum** | Menyediakan validasi input, abstraksi `Storage`, autentikasi token API yang bersih, serta `DB::transaction()` + `lockForUpdate()` bawaan untuk integritas stok. |
 | **Database** | **PostgreSQL 18** | Mendukung pencarian `ILIKE`, `CHECK` constraints (`price >= 0`, `stock >= 0`, `quantity >= 1`), dan *row-level pessimistic locking* (`SELECT ... FOR UPDATE`). |
-
----
-
-## 2. Akun Demo (Seeder)
-
-Setelah menjalankan seeder, akun berikut langsung tersedia:
-
-- **Admin:** `admin@minishop.test` / `password`
-- **Pembeli (Customer):** `rina@minishop.test` / `password`
-
-Seeder juga mengisi **4 kategori** dan **8 produk dummy** beserta gambar PNG lokal di `storage/app/public/products/`.
 
 ---
 
